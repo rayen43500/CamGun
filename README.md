@@ -4,6 +4,30 @@ Laser game en réalité augmentée, joué avec un simple téléphone, dans le na
 
 React, TypeScript, Tailwind, Three.js, MediaPipe, WebRTC · Node.js, Express, Socket.IO · MongoDB
 
+![Page d'accueil : un mini-jeu où l'adversaire sort de ses cachettes](docs/captures/accueil.jpg)
+
+## Captures d'écran
+
+### Sur place, avec deux téléphones
+
+| S'entraîner dans le lobby | Se cacher | Tirer |
+|:---:|:---:|:---:|
+| <img src="docs/captures/lobby.jpg" width="250" alt="Lobby : le viseur reconnaît la tête de l'adversaire"> | <img src="docs/captures/cachez-vous.jpg" width="250" alt="Compte à rebours avec les deux joueurs et les consignes de sécurité"> | <img src="docs/captures/tir.jpg" width="250" alt="Tir au Plasma en pleine tête, l'adversaire tombe à 60 HP"> |
+
+| Être touché : la visière se fissure | Gagner |
+|:---:|:---:|
+| <img src="docs/captures/touche.jpg" width="250" alt="Écran du joueur touché, visière fissurée et 60 HP restants"> | <img src="docs/captures/victoire.jpg" width="250" alt="Écran de victoire avec XP, coins et précision"> |
+
+### À distance, chacun chez soi
+
+![Partie à distance : on vise l'adversaire dans sa vidéo](docs/captures/a-distance.jpg)
+
+### Arsenal en 3D
+
+![Arsenal : le Plasma sur son présentoir, avec ses statistiques](docs/captures/arsenal.jpg)
+
+*Captures de vraies parties. Le joueur filmé est un personnage dessiné : aucune personne réelle n'apparaît.*
+
 ## Les deux modes
 
 | | Sur place (principal) | À distance |
