@@ -1,0 +1,381 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Chakra Petch', 'Barlow', sans-serif;
+
+  --color-void: #0a0817;
+  --color-panel: #130f29;
+  --color-raised: #211a47;
+  --color-line: #3a2f6b;
+  --color-ink: #f1eeff;
+  --color-mute: #aca4d6;
+  --color-violet: #a855f7;
+  --color-electric: #38bdf8;
+  --color-danger: #ff5470;
+  --color-ok: #4ade80;
+  --color-warn: #fbbf24;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-void);
+  }
+  body {
+    min-height: 100dvh;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Salle de laser game : brume violette et faisceaux qui se croisent dans le noir. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(112deg, transparent 49.92%, #a855f738 49.97% 50.03%, transparent 50.08%) -32vw 0 / 100vw 100% no-repeat,
+      linear-gradient(68deg, transparent 49.92%, #38bdf82e 49.97% 50.03%, transparent 50.08%) 34vw 0 / 100vw 100% no-repeat,
+      linear-gradient(97deg, transparent 49.94%, #a855f71f 49.98% 50.02%, transparent 50.06%) 18vw 0 / 100vw 100% no-repeat,
+      radial-gradient(70vw 55vh at 8% 0%, #4c1d9566, transparent 70%),
+      radial-gradient(60vw 50vh at 100% 100%, #0c4a6e73, transparent 70%),
+      var(--color-void);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-electric);
+    outline-offset: 2px;
+  }
+}
+
+/* Coin coupé : la signature de l'interface. */
+@utility cut {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+/* Panneau à liseré néon : le bord suit la découpe, ce qu'une bordure CSS ne permet pas. */
+@utility panel {
+  @apply cut;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(140deg, #a855f7b3, var(--color-line) 28% 72%, #38bdf8a6);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 1.5px;
+    z-index: -1;
+    background: linear-gradient(160deg, #1b1539, var(--color-panel) 45%);
+    clip-path: polygon(0 0, calc(100% - 13.4px) 0, 100% 13.4px, 100% 100%, 13.4px 100%, 0 calc(100% - 13.4px));
+  }
+}
+
+/* Reflet qui traverse les boutons au survol. */
+@utility sheen {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 40%, #ffffff59 50%, transparent 60%);
+    translate: -100% 0;
+  }
+  &:hover:not(:disabled)::after {
+    translate: 100% 0;
+    transition: translate 500ms ease-out;
+  }
+}
+
+/* Socle holographique des armes exposées. */
+.pedestal::before,
+.pedestal::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: min(78%, 30rem);
+  aspect-ratio: 5 / 1;
+  translate: -50% 0;
+  border-radius: 50%;
+}
+.pedestal::before {
+  background: radial-gradient(closest-side, #a855f78c, #a855f726 60%, transparent);
+}
+.pedestal::after {
+  border: 1.5px solid #38bdf8b3;
+  scale: 0.8;
+  mask: linear-gradient(#0000 10%, #000 70%);
+}
+
+/* ---------- Écran de jeu ---------- */
+
+.arena {
+  cursor: none;
+  touch-action: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+.arena button {
+  cursor: pointer;
+}
+.arena-void {
+  background: radial-gradient(circle at 50% 42%, #241a52, #07050f 70%);
+}
+
+@utility hud-glass {
+  background: linear-gradient(160deg, #2a2158d9, #0b0818d9);
+  box-shadow:
+    inset 0 0 0 1px #8f7bf266,
+    inset 0 1px 0 #ffffff40;
+}
+.hud-notch {
+  /* Accrochée au bord supérieur, y compris sous l'encoche du téléphone. */
+  margin-top: calc(-1 * max(0.6rem, env(safe-area-inset-top)));
+  padding-top: calc(max(0.6rem, env(safe-area-inset-top)) + 0.1rem);
+  background: linear-gradient(#0b0818e6, #1c1540e6);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 22px 100%);
+}
+
+.holo {
+  filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 5px var(--holo));
+}
+.reticle-ring {
+  transition: scale 160ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.reticle-ring.is-locked {
+  scale: 0.84;
+}
+.reticle-spin {
+  will-change: transform;
+  transition: scale 160ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  animation: spin 14s linear infinite;
+}
+.reticle-spin.is-locked {
+  scale: 0.84;
+  animation-duration: 2.4s;
+}
+.reticle-bloom {
+  animation: bloom 320ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.reticle-bloom .reticle-arm {
+  animation: arm 320ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes bloom {
+  from {
+    scale: 1.28;
+  }
+}
+@keyframes arm {
+  from {
+    translate: 0 -13px;
+  }
+}
+.reticle-cooldown {
+  stroke-dasharray: 100 100;
+  animation: cooldown linear forwards;
+}
+@keyframes cooldown {
+  from {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  98% {
+    opacity: 0.95;
+  }
+  to {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+}
+.reticle-hit {
+  animation: hit-marker 380ms ease-out forwards;
+}
+@keyframes hit-marker {
+  0% {
+    scale: 1.7;
+    opacity: 0;
+  }
+  22% {
+    scale: 0.92;
+    opacity: 1;
+  }
+  60% {
+    scale: 1;
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.damage-pop {
+  text-shadow:
+    0 0 10px #000,
+    0 2px 2px #000;
+  animation: damage-pop 900ms cubic-bezier(0.15, 0.8, 0.3, 1) forwards;
+}
+@keyframes damage-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+  18% {
+    transform: translate(calc(-50% + var(--side) * 70px), calc(-50% - 78px)) scale(1.2);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% + var(--side) * 96px), calc(-50% - 150px)) scale(0.9);
+    opacity: 0;
+  }
+}
+
+.callout {
+  color: #fff;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 2px #000,
+    0 3px 0 color-mix(in srgb, var(--holo) 80%, #000),
+    0 0 22px var(--holo),
+    0 0 6px #000;
+}
+
+/* Blocs de 10 HP. */
+.hp-segments {
+  mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2.5px), #0000 calc(10% - 2.5px) 10%);
+}
+.plate-struck {
+  animation: struck 320ms ease-out;
+}
+@keyframes struck {
+  20% {
+    transform: translateX(-7px);
+    filter: brightness(2.2);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+.visor {
+  background:
+    radial-gradient(120% 85% at 50% 48%, transparent 62%, #05030dcc 100%),
+    linear-gradient(#05030db3, transparent 15% 78%, #05030d99);
+}
+.crack {
+  animation: crack 140ms ease-out;
+}
+@keyframes crack {
+  from {
+    opacity: 0;
+    filter: brightness(4);
+  }
+}
+.hurt {
+  background: radial-gradient(90% 70% at 50% 50%, transparent 30%, #ff2d4fd9);
+  animation: fade 520ms ease-out forwards;
+}
+.critical {
+  background: radial-gradient(95% 80% at 50% 50%, transparent 55%, #ff2d4f99);
+  animation: heart 1s ease-in-out infinite;
+}
+@keyframes heart {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  12% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0.5;
+  }
+  34% {
+    opacity: 0.95;
+  }
+}
+.briefing {
+  background: radial-gradient(circle at 50% 45%, #1a1240d9, #06040ff2 75%);
+}
+
+.fire-button {
+  touch-action: none;
+  filter: drop-shadow(0 0 14px #a855f7a6);
+}
+.fire-core {
+  color: #fff;
+  background:
+    radial-gradient(60% 40% at 50% 14%, #ffffff8c, transparent),
+    radial-gradient(circle at 50% 35%, #c084fc, #7c22ce 62%, #4c1290);
+  box-shadow:
+    inset 0 -8px 16px #2e0a5c,
+    inset 0 0 0 2px #e9d5ff80,
+    0 4px 10px #0009;
+  text-shadow: 0 2px 3px #2e0a5c;
+}
+.weapon-slot {
+  background: linear-gradient(90deg, #0b0818e0, #1c1540b3);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+}
+.weapon-slot.is-active {
+  background: linear-gradient(90deg, #7c3aed, #a855f7cc);
+}
+
+/* Impacts du mode à distance et de la démonstration. */
+.impact {
+  animation: impact 700ms ease-out forwards;
+}
+@keyframes impact {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  20% {
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -150%) scale(1);
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+  .reticle-spin,
+  .critical,
+  .plate-struck {
+    animation: none;
+  }
+  .impact,
+  .damage-pop {
+    animation-name: fade;
+  }
+  .damage-pop {
+    transform: translate(-50%, -220%);
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env
+*.log
+client/public/models/
+client/public/wasm/
